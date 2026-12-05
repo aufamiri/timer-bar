@@ -9,6 +9,7 @@ import (
 )
 
 const StorePath = "/tmp/store"
+const DefaultEndTimeDuration = 30
 
 // GetTaskState get current task state
 func GetTaskState() TaskState {
@@ -36,7 +37,7 @@ func WriteTaskState(mode TaskState, task string, endTime int) error {
 		if endTime > 0 && endTime <= 60 {
 			stateStore.EndTime = time.Now().Add(time.Duration(endTime) * time.Minute)
 		} else {
-			stateStore.EndTime = time.Now().Add(30 * time.Minute)
+			stateStore.EndTime = time.Now().Add(DefaultEndTimeDuration * time.Minute)
 		}
 	}
 
