@@ -31,6 +31,7 @@ func WriteTaskState(mode TaskState, task string, endTime int) error {
 
 	if task != "" {
 		stateStore.TaskName = task
+		stateStore.Notified = false
 
 		if endTime > 0 && endTime <= 60 {
 			stateStore.EndTime = time.Now().Add(time.Duration(endTime) * time.Minute)
