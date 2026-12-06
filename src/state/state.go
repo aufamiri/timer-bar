@@ -100,7 +100,7 @@ func TickTaskState() (TickResult, error) {
 }
 
 func StartBreak() error {
-	slog.Debug("Updating task to break")
+	slog.Debug("Updating state store to break")
 	stateStore := getStateStore()
 
 	if stateStore.Mode != DONE {
@@ -112,6 +112,22 @@ func StartBreak() error {
 	newStateStore.Mode = BREAK
 	newStateStore.EndTime = time.Now().Add(DefaultBreakEndTimeDuration * time.Minute)
 	newStateStore.TaskName = ""
+
+	return file.WriteKVFile(StorePath, newStateStore.toMapOfStrings())
+}
+
+func Done() error {
+	slog.Debug("Updating state store to done")
+	stateStore := getStateStore()
+
+	if stateStore.Mode != FOCUS && stateStore.Mode != BREAK {
+		slog.Error("State store is not in focus or break", slog.String("Current state", string(stateStore.Mode)))
+		return errors.New("state store is not in focus or break")
+	}
+
+	newStateStore := stateStore
+	newStateStore.Mode = DONE
+	newStateStore.EndTime = time.Now()
 
 	return file.WriteKVFile(StorePath, newStateStore.toMapOfStrings())
 }
