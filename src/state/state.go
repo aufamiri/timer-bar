@@ -2,6 +2,7 @@ package state
 
 import (
 	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 	"time"
@@ -57,14 +58,13 @@ func TickTaskState() (TickResult, error) {
 
 	currentTime := time.Now()
 	timeElapsed := stateStore.EndTime.Sub(currentTime)
-	parsedTimeElapsed := timeElapsed.String()
 
-	slog.Debug("Current task state during ticking", slog.String("Time elapsed", parsedTimeElapsed))
+	slog.Debug("Current task state during ticking", slog.String("Time elapsed", timeElapsed.String()))
 
 	newStateStore := stateStore
 
 	// reset state after more than 5 mins in "DONE"
-	if stateStore.Mode == DONE && timeElapsed >= DefaultDoneDisplayedDuration*time.Minute {
+	if stateStore.Mode == DONE && timeElapsed.Abs() >= DefaultDoneDisplayedDuration*time.Minute {
 		newStateStore.Mode = IDLE
 		newStateStore.TaskName = ""
 
@@ -95,7 +95,7 @@ func TickTaskState() (TickResult, error) {
 		PrevMode:    stateStore.Mode,
 		CurrentMode: newStateStore.Mode,
 		TaskName:    stateStore.TaskName,
-		TimeElapsed: parsedTimeElapsed,
+		TimeElapsed: formatDuration(timeElapsed),
 	}, nil
 }
 
@@ -144,4 +144,16 @@ func getStateStore() stateStore {
 	}
 
 	return parseStateStore(storeResults)
+}
+
+func formatDuration(duration time.Duration) string {
+	if duration <= 0 {
+		duration = 0
+	}
+
+	totalSeconds := int(duration.Seconds())
+	minutes := totalSeconds / 60
+	seconds := totalSeconds % 60
+
+	return fmt.Sprintf("%02d:%02d", minutes, seconds)
 }
