@@ -103,11 +103,7 @@ Clone the repository and compile the static Go binary:
 git clone https://github.com/aufamiri/timer-bar.git
 cd timer-bar
 
-# If go.mod is at the repository root:
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o timer-bar .
-
-# (Or if go.mod is inside src/:)
-# CGO_ENABLED=0 go build -C src -trimpath -ldflags="-s -w" -o ../timer-bar .
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o timer-bar ./src
 ```
 
 ### 2. Install Host Integration
