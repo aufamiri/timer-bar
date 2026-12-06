@@ -12,8 +12,9 @@ import (
 
 // ReadKVFile read a KV formatted file into a map of strings.
 // return the parsed KV as a map of strings, or error if something went wrong when handling the file.
+// will return error os.ErrNotExist if the file in the given path doesn't exist
 func ReadKVFile(path string) (map[string]string, error) {
-	slog.Info("Reading KV File", slog.String("Path", path))
+	slog.Debug("Reading KV File", slog.String("Path", path))
 
 	err := validateFileExist(path)
 	if err != nil {
@@ -47,7 +48,7 @@ func ReadKVFile(path string) (map[string]string, error) {
 // WriteKVFile write key=value into strings with proper formatting and sorted keys
 // can only return error if the writes somehow fails
 func WriteKVFile(path string, data map[string]string) error {
-	slog.Info("Writing KV File", slog.String("Path", path), slog.Any("data", data))
+	slog.Debug("Writing KV File", slog.String("Path", path), slog.Any("data", data))
 
 	// Sort keys for deterministic file output
 	keys := make([]string, 0, len(data))
