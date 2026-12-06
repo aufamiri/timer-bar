@@ -54,7 +54,7 @@ func TickTaskState() (TickResult, error) {
 		slog.Debug("Skip ticking task state: INVALID_MODE", slog.String("Current state", string(stateStore.Mode)))
 		return TickResult{
 			PrevMode:    stateStore.Mode,
-			NextMode:    stateStore.Mode,
+			CurrentMode: stateStore.Mode,
 			TaskName:    stateStore.TaskName,
 			TimeElapsed: "00:00",
 		}, nil
@@ -79,7 +79,7 @@ func TickTaskState() (TickResult, error) {
 
 	return TickResult{
 		PrevMode:    stateStore.Mode,
-		NextMode:    newStateStore.Mode,
+		CurrentMode: newStateStore.Mode,
 		TaskName:    stateStore.TaskName,
 		TimeElapsed: parsedTimeElapsed,
 	}, nil

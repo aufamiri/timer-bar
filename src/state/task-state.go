@@ -6,8 +6,8 @@ const (
 	UNKNOWN TaskState = ""
 	IDLE    TaskState = "IDLE"
 	FOCUS   TaskState = "FOCUS"
-	DONE    TaskState = "DONE"
 	BREAK   TaskState = "BREAK"
+	DONE    TaskState = "DONE"
 )
 
 func parseTaskState(data string) TaskState {

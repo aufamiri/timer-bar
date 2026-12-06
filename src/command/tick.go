@@ -15,17 +15,17 @@ func tick() state.TickResult {
 		panic(err)
 	}
 
-	if tickResult.PrevMode == tickResult.NextMode {
+	if tickResult.PrevMode == tickResult.CurrentMode {
 		slog.Debug(
 			"No update from ticking",
 			slog.String("PrevMode", string(tickResult.PrevMode)),
-			slog.String("NextMode", string(tickResult.NextMode)),
+			slog.String("NextMode", string(tickResult.CurrentMode)),
 		)
 
 		return tickResult
 	}
 
-	if tickResult.NextMode == state.DONE {
+	if tickResult.CurrentMode == state.DONE {
 		notification.SendNotification("Time's up!", "Finished: "+tickResult.TaskName)
 	}
 
