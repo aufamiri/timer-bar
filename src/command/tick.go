@@ -26,7 +26,7 @@ func tick() state.TickResult {
 	}
 
 	if tickResult.NextMode == state.DONE {
-		notification.SendNotification(tickResult.TaskName)
+		notification.SendNotification("Time's up!", "Finished: "+tickResult.TaskName)
 	}
 
 	return tickResult

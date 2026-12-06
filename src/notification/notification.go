@@ -6,10 +6,13 @@ import (
 	"github.com/gen2brain/beeep"
 )
 
-func SendNotification(taskName string) {
-	slog.Debug("Sending notification", slog.String("taskName", taskName))
+const AppName = "Timer-Bar"
 
-	err := beeep.Alert("Time's up!", "Finished: "+taskName, "")
+func SendNotification(title string, body string) {
+	slog.Debug("Sending notification", slog.String("title", title), slog.String("body", body))
+
+	beeep.AppName = AppName
+	err := beeep.Alert(title, body, nil)
 	if err != nil {
 		slog.Error("Notification failed: ", slog.String("error", err.Error()))
 	}
