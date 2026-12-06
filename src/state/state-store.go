@@ -17,7 +17,7 @@ type stateStore struct {
 }
 
 func parseStateStore(kvResult map[string]string) stateStore {
-	parsedEndTime, err := time.Parse("15:04:05", kvResult[EndTime])
+	parsedEndTime, err := time.Parse(time.RFC3339, kvResult[EndTime])
 	if err != nil {
 		parsedEndTime = time.Now()
 	}
