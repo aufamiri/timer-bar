@@ -30,7 +30,7 @@ func ReadKVFile(path string) (map[string]string, error) {
 	scanner := bufio.NewScanner(fileRead)
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
-		slog.Debug("Reading line: %s", line)
+		slog.Debug("Reading line", slog.String("line", line))
 
 		parsedKey, parsedValue, isValid := strings.Cut(line, "=")
 		slog.Debug("Parsed result", slog.String("key", parsedKey), slog.String("value", parsedValue), slog.Bool("isValid", isValid))
@@ -61,7 +61,7 @@ func WriteKVFile(path string, data map[string]string) error {
 	for _, k := range keys {
 		_, err := fmt.Fprintf(&sb, "%s=%s\n", k, data[k])
 		if err != nil {
-			slog.Warn("Error writing KV File: %s", err)
+			slog.Warn("Error writing KV File", slog.String("error", err.Error()))
 
 			continue
 		}

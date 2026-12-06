@@ -4,9 +4,11 @@ import (
 	"log/slog"
 	"time-bar/src/notification"
 	"time-bar/src/state"
+
+	"github.com/spf13/cobra"
 )
 
-func Tick() state.TickResult {
+func tick() state.TickResult {
 	tickResult, err := state.TickTaskState()
 	if err != nil {
 		slog.Error("Failed to tick the task state", slog.String("error", err.Error()))
@@ -28,4 +30,20 @@ func Tick() state.TickResult {
 	}
 
 	return tickResult
+}
+
+func tickCommand(_ *cobra.Command, _ []string) error {
+	tick()
+
+	return nil
+}
+
+var tickCmd = &cobra.Command{
+	Use:   "tick",
+	Short: "Check timer expiry",
+	RunE:  tickCommand,
+}
+
+func init() {
+	rootCmd.AddCommand(tickCmd)
 }

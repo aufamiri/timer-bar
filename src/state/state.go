@@ -67,7 +67,7 @@ func TickTaskState() (TickResult, error) {
 	slog.Debug("Current task state during ticking", slog.String("Time elapsed", parsedTimeElapsed))
 
 	newStateStore := stateStore
-	if timeElapsed == time.Duration(0) {
+	if timeElapsed <= time.Duration(0) {
 		newStateStore.Notified = true
 		newStateStore.Mode = DONE
 
