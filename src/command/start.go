@@ -27,7 +27,7 @@ func start(_ *cobra.Command, args []string) error {
 		parsedDuration = tempParsedDuration
 	}
 
-	err := state.WriteTaskState(state.FOCUS, args[0], parsedDuration)
+	err := state.StartTask(state.FOCUS, args[0], parsedDuration)
 	if err != nil {
 		slog.Error("Failed to write task state.", slog.String("taskName", args[0]), slog.String("duration", strconv.Itoa(parsedDuration)), slog.String("error", err.Error()))
 		panic(err)

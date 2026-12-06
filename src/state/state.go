@@ -9,21 +9,17 @@ import (
 )
 
 const StorePath = "/tmp/store"
-const DefaultEndTimeDuration = 30
+const DefaultFocusEndTimeDuration = 30
+const DefaultBreakEndTimeDuration = 5
+const DefaultDoneDisplayedDuration = 5
 
-// GetTaskState get current task state
-func GetTaskState() TaskState {
-	stateStore := getStateStore()
-	return stateStore.Mode
-}
-
-// WriteTaskState patch the task state
-func WriteTaskState(mode TaskState, task string, endTime int) error {
+// StartTask start a new task
+func StartTask(mode TaskState, task string, endTime int) error {
 	stateStore := getStateStore()
 
-	if stateStore.Mode != IDLE {
-		slog.Error("State store is not idle", slog.String("Current state", string(stateStore.Mode)))
-		return errors.New("state store is not idle")
+	if stateStore.Mode != IDLE && stateStore.Mode != DONE {
+		slog.Error("State store is not idle or done", slog.String("Current state", string(stateStore.Mode)))
+		return errors.New("state store is not idle or done")
 	}
 
 	newStateStore := stateStore
@@ -33,12 +29,11 @@ func WriteTaskState(mode TaskState, task string, endTime int) error {
 
 	if task != "" {
 		newStateStore.TaskName = task
-		newStateStore.Notified = false
 
 		if endTime > 0 && endTime <= 60 {
 			newStateStore.EndTime = time.Now().Add(time.Duration(endTime) * time.Minute)
 		} else {
-			newStateStore.EndTime = time.Now().Add(DefaultEndTimeDuration * time.Minute)
+			newStateStore.EndTime = time.Now().Add(DefaultFocusEndTimeDuration * time.Minute)
 		}
 	}
 
@@ -50,8 +45,8 @@ func TickTaskState() (TickResult, error) {
 	slog.Debug("Ticking task state...")
 	stateStore := getStateStore()
 
-	if stateStore.Mode != FOCUS && stateStore.Mode != BREAK {
-		slog.Debug("Skip ticking task state: INVALID_MODE", slog.String("Current state", string(stateStore.Mode)))
+	if stateStore.Mode == IDLE {
+		slog.Debug("Skip ticking task state: IN_IDLE_MODE", slog.String("Current state", string(stateStore.Mode)))
 		return TickResult{
 			PrevMode:    stateStore.Mode,
 			CurrentMode: stateStore.Mode,
@@ -67,8 +62,27 @@ func TickTaskState() (TickResult, error) {
 	slog.Debug("Current task state during ticking", slog.String("Time elapsed", parsedTimeElapsed))
 
 	newStateStore := stateStore
+
+	// reset state after more than 5 mins in "DONE"
+	if stateStore.Mode == DONE && timeElapsed >= DefaultDoneDisplayedDuration*time.Minute {
+		newStateStore.Mode = IDLE
+		newStateStore.TaskName = ""
+
+		err := file.WriteKVFile(StorePath, newStateStore.toMapOfStrings())
+		if err != nil {
+			return TickResult{}, err
+		}
+
+		return TickResult{
+			PrevMode:    stateStore.Mode,
+			CurrentMode: newStateStore.Mode,
+			TaskName:    "",
+			TimeElapsed: "00:00",
+		}, nil
+	}
+
+	// update state to "DONE"
 	if timeElapsed <= time.Duration(0) {
-		newStateStore.Notified = true
 		newStateStore.Mode = DONE
 
 		err := file.WriteKVFile(StorePath, newStateStore.toMapOfStrings())
@@ -83,6 +97,23 @@ func TickTaskState() (TickResult, error) {
 		TaskName:    stateStore.TaskName,
 		TimeElapsed: parsedTimeElapsed,
 	}, nil
+}
+
+func StartBreak() error {
+	slog.Debug("Updating task to break")
+	stateStore := getStateStore()
+
+	if stateStore.Mode != DONE {
+		slog.Error("State store is not done", slog.String("Current state", string(stateStore.Mode)))
+		return errors.New("state store is not done")
+	}
+
+	newStateStore := stateStore
+	newStateStore.Mode = BREAK
+	newStateStore.EndTime = time.Now().Add(DefaultBreakEndTimeDuration * time.Minute)
+	newStateStore.TaskName = ""
+
+	return file.WriteKVFile(StorePath, newStateStore.toMapOfStrings())
 }
 
 func getStateStore() stateStore {
