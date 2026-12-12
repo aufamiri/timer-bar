@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build binaries
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p bin
+          VERSION="${GITHUB_REF_NAME}"
+          LDFLAGS="-s -w -X 'main.Version=${VERSION}'"
+
+          GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="${LDFLAGS}" -o bin/timer-bar-darwin-arm64 ./src
+          GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags="${LDFLAGS}" -o bin/timer-bar-darwin-amd64 ./src
+          GOOS=linux  GOARCH=amd64 go build -trimpath -ldflags="${LDFLAGS}" -o bin/timer-bar-linux-amd64 ./src
+          GOOS=linux  GOARCH=arm64 go build -trimpath -ldflags="${LDFLAGS}" -o bin/timer-bar-linux-arm64 ./src
+
+          (cd bin && shasum -a 256 timer-bar-* > checksums.txt)
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            bin/timer-bar-*
+            bin/checksums.txt

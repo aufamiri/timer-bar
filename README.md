@@ -20,8 +20,6 @@ Standard Pomodoro timers often fail for two reasons:
 
   * Starting a new task directly from the menu bar / panel (requires implementing native text input prompts, e.g., `osascript` dialogs on macOS or a QML input popup on KDE). Currently, sessions must be started via the CLI.
 
-  * Colored status labels (`#FF3B30` red idle / green done) in SwiftBar.
-
   * Truncating long task names (`…`) in the menu bar header.
 
   * Configurable environment variables (`FOCUS_MIN`, `BREAK_MIN`, etc.).
