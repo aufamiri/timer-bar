@@ -4,44 +4,55 @@
 
 Standard Pomodoro timers often fail for two reasons:
 
-1. **Task drift:** A bare countdown shows time passing, but doesn't remind you *what* you meant to be working on.
+1. **Task drift:** A bare countdown shows time passing, but doesn't remind you *what* you meant to
+   be working on.
 
-2. **Forgetting to start:** Most timer apps sit quietly when idle, giving no visual cue when you aren't tracking a session.
+2. **Forgetting to start:** Most timer apps sit quietly when idle, giving no visual cue when you
+   aren't tracking a session.
 
-`timer-bar` acts as a persistent "sticky note" in your menu bar—displaying your active focus task right next to the countdown, and showing a `⚠️ No focus set` warning whenever no session is running.
+`timer-bar` acts as a persistent "sticky note" in your menu bar—displaying your active focus task
+right next to the countdown, and showing a `⚠️ No focus set` warning whenever no session is running.
 
 ## Project Status
 
-* ✅ **Core CLI (`timer-bar`)**: State machine (`start`, `break`, `done`, `tick`, `render`), atomic state storage (`/tmp/store`), desktop notifications/alerts (`beeep`), and `install` subcommand.
+* ✅ **Core CLI (`timer-bar`)**: State machine (`start`, `break`, `done`, `tick`, `render`), atomic
+  state storage (`/tmp/store`), desktop notifications/alerts (`beeep`), and `install` subcommand.
 
-* ✅ **macOS Host (SwiftBar)**: 1-second polling integration (`timer-bar.1s.sh`) displaying status and countdown in the menu bar.
+* ✅ **macOS Host (SwiftBar)**: 1-second polling integration (`timer-bar.1s.sh`) displaying status
+  and countdown in the menu bar.
 
 * 🚧 **Planned / Backlog**:
 
-  * Truncating long task names (`…`) in the menu bar header.
+    * Truncating long task names (`…`) in the menu bar header.
 
-  * Configurable environment variables (`FOCUS_MIN`, `BREAK_MIN`, etc.).
+    * Configurable environment variables (`FOCUS_MIN`, `BREAK_MIN`, etc.).
 
-  * Linux KDE Plasma 6 QML plasmoid (`dev.local.timerbar`).
+    * Linux KDE Plasma 6 QML plasmoid (`dev.local.timerbar`).
 
 ## Visual States
 
-| State | Menu Bar Display | Notes | 
-| ----- | ----- | ----- | 
-| **Idle** | `⚠️ No focus set` | Shown when no session is active *(red styling planned)* | 
-| **Focus** | `🎯 <task> · 24:13` | Counts down remaining `MM:SS` | 
-| **Focus Done** | `✅ <task> — time's up` | Triggers desktop alert on expiry *(green styling planned)* | 
-| **Break** | `☕ Break · 03:41` | Counts down break duration | 
+| State          | Menu Bar Display        | Notes                            | 
+|----------------|-------------------------|----------------------------------|
+| **Idle**       | `⚠️ No focus set`       | Shown when no session is active  | 
+| **Focus**      | `🎯 <task> · 24:13`     | Counts down remaining `MM:SS`    | 
+| **Focus Done** | `✅ <task> — time's up` | Triggers desktop alert on expiry | 
+| **Break**      | `☕ Break · 03:41`      | Counts down break duration       | 
 
 ## Architecture
 
-`timer-bar` uses a **stateless CLI + thin UI host** model rather than a persistent background daemon:
+`timer-bar` uses a **stateless CLI + thin UI host** model rather than a persistent background
+daemon:
 
-* **Core CLI (`timer-bar`):** Written in Go (using Cobra for subcommands and `beeep` for cross-platform desktop notifications and alert sounds). It manages an atomic key-value state file (`/tmp/store`) storing `mode`, `task`, `end_epoch`, and `notified`, and advances state transitions on demand.
+* **Core CLI (`timer-bar`):** Written in Go (using Cobra for subcommands and `beeep` for
+  cross-platform desktop notifications and alert sounds). It manages an atomic key-value state file
+  (`/tmp/store`) storing `mode`, `task`, `end_epoch`, and `notified`, and advances state transitions
+  on demand.
 
-* **macOS Front End (SwiftBar):** A 1-second polling wrapper script (`timer-bar.1s.sh`) that executes `timer-bar render swiftbar`.
+* **macOS Front End (SwiftBar):** A 1-second polling wrapper script (`timer-bar.1s.sh`) that
+  executes `timer-bar render swiftbar`.
 
-* **Linux Front End (KDE Plasma 6 — *Backlog*):** Planned QML widget polling `timer-bar render json` every `1000 ms`.
+* **Linux Front End (KDE Plasma 6 — *Backlog*):** Planned QML widget polling `timer-bar render json`
+  every `1000 ms`.
 
 ### State Machine
 
@@ -52,11 +63,14 @@ Standard Pomodoro timers often fail for two reasons:
 
 ```
 
-* **`start [task] [minutes]`**: Starts a focus session (`1–60` minutes, defaulting to `30`). *(Interactive GUI text input when starting from the panel without arguments is not implemented yet—pass the task via CLI.)*
+* **`start [task] [minutes]`**: Starts a focus session (`1–60` minutes, defaulting to `30`). *(
+  Interactive GUI text input when starting from the panel without arguments is not implemented
+  yet—pass the task via CLI.)*
 
 * **`break`**: Starts a break session (defaulting to `5` minutes).
 
-* **`done`**: Transitions `focus` $\rightarrow$ `focus_done` (without triggering an expiry alert) or transitions `focus_done` / `break` $\rightarrow$ `idle`.
+* **`done`**: Transitions `focus` $\rightarrow$ `focus_done` (without triggering an expiry alert) or
+  transitions `focus_done` / `break` $\rightarrow$ `idle`.
 
 ## Prerequisites
 
@@ -74,7 +88,8 @@ Standard Pomodoro timers often fail for two reasons:
 
 ### Linux (KDE Plasma 6 — *Backlog*)
 
-* `kpackagetool6` to register the widget (usually pre-installed on Plasma 6, or installable via your package manager):
+* `kpackagetool6` to register the widget (usually pre-installed on Plasma 6, or installable via your
+  package manager):
 
   ```bash
   # Debian / Ubuntu / Kubuntu
@@ -87,7 +102,8 @@ Standard Pomodoro timers often fail for two reasons:
   sudo pacman -S kpackage
   ```
 
-  *(Note: Automated prerequisite checks for Linux are not currently implemented in `timer-bar install`.)*
+  *(Note: Automated prerequisite checks for Linux are not currently implemented in
+  `timer-bar install`.)*
 
 ## Build & Installation
 
@@ -104,19 +120,25 @@ CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o timer-bar ./src
 
 ### 2. Install Host Integration
 
-Run the built-in `install` command. It atomically copies the binary to `~/.local/bin/timer-bar` and sets up the host front end:
+Run the built-in `install` command. It atomically copies the binary to `~/.local/bin/timer-bar` and
+sets up the host front end:
 
 ```bash
 ./timer-bar install
 ```
 
-* **On macOS:** Verifies SwiftBar is installed and configured (aborting cleanly without making changes if missing), writes `timer-bar.1s.sh` into your SwiftBar Plugin Directory, and triggers `swiftbar://refreshallplugins`. *(Allow notifications for Script Editor / Terminal if prompted.)*
+* **On macOS:** Verifies SwiftBar is installed and configured (aborting cleanly without making
+  changes if missing), writes `timer-bar.1s.sh` into your SwiftBar Plugin Directory, and triggers
+  `swiftbar://refreshallplugins`. *(Allow notifications for Script Editor / Terminal if prompted.)*
 
-* **On Linux (KDE Plasma 6 — *Backlog*):** Installs or upgrades the widget package (`dev.local.timerbar`) via `kpackagetool6`. Once installed, add it to your panel via **Right-click panel → Add Widgets → search "Timer Bar"**.
+* **On Linux (KDE Plasma 6 — *Backlog*):** Installs or upgrades the widget package
+  (`dev.local.timerbar`) via `kpackagetool6`. Once installed, add it to your panel via **Right-click
+  panel → Add Widgets → search "Timer Bar"**.
 
 ## CLI Usage
 
-Since starting a new session from the panel UI is not implemented yet, start sessions from your terminal:
+Since starting a new session from the panel UI is not implemented yet, start sessions from your
+terminal:
 
 ```bash
 # Start a 30-minute focus session
@@ -141,7 +163,8 @@ timer-bar -v tick
 
 ## Defaults & Storage
 
-Currently, timer durations and paths use hardcoded constants (custom environment variable overrides are planned):
+Currently, timer durations and paths use hardcoded constants (custom environment variable overrides
+are planned):
 
 * **Default Focus Duration:** `30` minutes (allowed range: `1–60` minutes via `start` argument)
 
